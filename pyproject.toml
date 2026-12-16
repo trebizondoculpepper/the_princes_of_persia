@@ -1,0 +1,15 @@
+[project]
+name = "the-princes-of-persia"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=1",
+    "pyobjc-framework-security>=13.1 ; sys_platform == 'darwin'",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.18,<0.10"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["automation", "image_generation"]
