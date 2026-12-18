@@ -16,7 +16,9 @@ role, source = {
 }[actor]
 green = actor == "green"
 red, blue, king = (actor == key for key in ("red", "blue", "shah"))
-out = Path("out/cast_study", role).resolve()
+building = "--build-only" in sys.argv
+build = Path(sys.argv[sys.argv.index("--build-only") + 1]) if building else Path("out")
+out = Path(build, "cast_study", role).resolve()
 out.mkdir(exist_ok=True, parents=True)
 out = next(out / f"v{i:03}" for i in range(1, 1000) if not (out / f"v{i:03}").exists())
 out.mkdir()
@@ -804,13 +806,14 @@ for frame, t in [(1, 0), (24, 1), (48, 0)]:
             p = rotate(name, axis, t * angle)
         p.keyframe_insert(data_path="rotation_quaternion", frame=frame)
 scene.frame_set(1)
-b.ops.export_scene.gltf(
-    filepath=str(out / (actor + ".glb")),
-    use_selection=True,
-    export_format="GLB",
-    export_animation_mode="SCENE",
-    export_animations=True,
-)
+if not building:
+    b.ops.export_scene.gltf(
+        filepath=str(out / (actor + ".glb")),
+        use_selection=True,
+        export_format="GLB",
+        export_animation_mode="SCENE",
+        export_animations=True,
+    )
 scene.world = b.data.worlds.new("Indigo")
 scene.world.use_nodes = True
 scene.world.node_tree.nodes.get("Background").inputs[0].default_value = (
@@ -861,9 +864,10 @@ def shot(name, x, y, z, at, h):
 
 level = 4.33 if king else 3.55
 height = 7.38 if king else 7.62
-shot("front", 0, -15, level + 0.92, level, height)
-scene.frame_set(24)
-shot("gesture", -6, -13, level + 1, level, height)
-scene.frame_set(1)
-shot("detail", 1, -12, 5.94, 5.71, 3.14)
+if not building:
+    shot("front", 0, -15, level + 0.92, level, height)
+    scene.frame_set(24)
+    shot("gesture", -6, -13, level + 1, level, height)
+    scene.frame_set(1)
+    shot("detail", 1, -12, 5.94, 5.71, 3.14)
 b.ops.wm.save_as_mainfile(filepath=str(out / (actor + ".blend")))

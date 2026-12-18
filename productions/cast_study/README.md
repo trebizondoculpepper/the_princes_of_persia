@@ -1,5 +1,39 @@
 # The Inheritance · shared puppets
 
+## Remote render
+
+From the repository root, run the following command on a machine with uv,
+FFmpeg, ffprobe and a desktop OpenGL 3.3 context. The isolated Python 3.11
+environment installs Blender as a Python module. The first run requires
+network access for packages. No generation providers or credentials are used.
+
+```sh
+uv run --script productions/cast_study/render.py
+```
+
+The command prints the movie path. Each run creates a fresh
+`out/the_inheritance/machinima_vNNN/`, starting at v006. It builds the set,
+actors and animated scenes there, then encodes `the_inheritance_ps1_move.mp4`.
+The default internal raster is 216 × 384. Append `--height 320` for v005’s
+180 × 320 raster, or `--height 480` for 270 × 480. All three scale to
+1080 × 1920 using integer nearest-neighbour enlargement. Append `--standard`
+to also render the 540 × 960 Cycles cut. This takes longer.
+
+The [portable performance](../the_inheritance/performance_0012/) contains
+one lossless 24-bit, 48 kHz mono voice.wav per speaking actor, cut at the
+start times in [timeline.py](timeline.py) with the original handles. The JSON
+files contain sampled poses, lip contours and reaction gaze. They are performance
+data and should be treated as private. The full WAV, source video, proxy and
+comparison movies stay local. To change the timing, adjust the trims or shot
+boundary in timeline.py. The start times refer to the local camera master.
+Re-extraction or making a side-by-side comparison requires that master.
+
+Edit the set in ../throne_room/model.py, cast in model.py, framing and
+performance in perform.py and reaction.py, and the camera drift in retro.py.
+The manual steps below are for asset development and fresh motion capture.
+
+## Build individual assets
+
 Run from the repository root. Each build creates a new numbered directory
 under `out/cast_study`. All artwork stays local.
 
@@ -65,13 +99,14 @@ Use a fresh output directory for each take. The working copy and original
 ```sh
 take=out/cast_study/030_blue/performance_v002
 uv run --no-project --python 3.11 --with 'mediapipe==0.10.21' --with 'numpy<2' python productions/cast_study/track.py "$take"
+uv run --no-project --python 3.11 --with 'mediapipe==0.10.21' --with 'numpy<2' python productions/cast_study/lip_capture.py "$take" --blue
 cast_python productions/cast_study/perform.py "$take" --preview
 cast_python productions/cast_study/perform.py "$take"
 uv run python productions/cast_study/finish.py "$take"
 ```
 
 The first test starts at 76.125 seconds and samples 156 frames at 24 fps.
-Inspect the tracking counts, then test15.png, test35.png and test122.png.
+Inspect the tracking counts, then blue_test58.png.
 The second Blender command saves blue.blend and renders numbered PNGs.
 The last command makes blue.mp4 and checks the frame count, audio duration
 and decodability. Pass an optional frame count to finish.py for a short preview.
@@ -79,8 +114,8 @@ Keep the recording, tracking data and media in ignored local storage.
 
 This is a single-camera approximation. The shot uses a fixed seated camera,
 smoothed projected shoulders, elbows and wrists, assumed arm depth and
-one finger curl per hand. Wrist orientation is prescribed. A measured lip
-gap drives Speak and a small inner-mouth mesh. This does not infer
+one finger curl per hand. Wrist orientation is prescribed. The measured lip
+contours drive separate keyed meshes and jaw movement. This does not infer
 phonemes, eye direction or individual finger poses. The camera voice is
 added during encoding. No lip-sync provider or style shader is involved.
 
@@ -89,7 +124,7 @@ added during encoding. No lip-sync provider or style shader is involved.
 The production uses the same camera master, proxy and v004 stage as the blue
 test. All four speaking windows and the three reaction windows live in
 [timeline.py](timeline.py). The red princess uses the retake. The Shah's
-wide and close-up use the same motion file. Frame 91 is the first close-up
+wide and close-up use the same motion file. Source frame 79 is the first close-up
 frame. [edit.py](edit.py) trims the quiet heads, keeps the King’s audio
 continuous, and places the silent three-shot immediately after the date.
 The live footage belongs in the edit between green.mp4 and reaction.mp4.
@@ -100,11 +135,12 @@ The first cut reused the already rendered blue test frames. The following
 commands also work when the original test frames aren't present.
 
 ```sh
-dest=out/the_inheritance/machinima_v004
+dest=out/the_inheritance/machinima_v006
 study=productions/cast_study
 track_performance() {
   uv run --no-project --python 3.11 --with 'mediapipe==0.10.21' --with 'numpy<2' python "$study/track.py" "$@"
 }
+uv run --no-project --python 3.11 --with 'mediapipe==0.10.21' --with 'numpy<2' python "$study/lip_capture.py" "$dest"
 for actor in shah red blue green; do
   track_performance "$dest/$actor" "$actor"
   if [ "$actor" = shah ]; then
@@ -132,13 +168,26 @@ to render three wrist inspection angles. The other actors use approximate
 wrist orientation and finger curl. No live show clips or PS1 shader
 are baked into this version.
 
+## Captured lip rig
+
+[lip_capture.py](lip_capture.py) samples four lip contours in a head-relative
+coordinate system, normalizes by outer eye spacing and interpolates missing
+frames. [lip_rig.py](lip_rig.py) binds the curves to the shot copies of the
+puppets. Inspect the shape keys on Upper lip, Lower lip, Mouth cavity,
+Incisors and Tongue. The painted face has a separate Jaw drop key.
+The horizontal spread, independent corners, opening, lift, seal and
+roundness come from the contours. Pursing and visible teeth are estimates.
+The Shah has less jaw travel to clear his beard. There is no phoneme pass.
+Keep all lips.json files beside the corresponding tracking.json files.
+The base character files still have their original controls.
+
 ## PS1-style render
 
 After the regular edit, run from the root with the same dest folder.
 This requires a local standalone OpenGL 3.3 context. Each shot reads its
 animated Blender file. The shader uses actual post-projection vertex
 snapping, affine UVs, nearest texture sampling and ordered dithering to five
-bits per colour channel. The 180 × 320 portrait image is enlarged sixfold
+bits per colour channel. The 216 × 384 portrait image is enlarged fivefold
 without smoothing. Lighting and depth testing are modern approximations.
 
 ```sh

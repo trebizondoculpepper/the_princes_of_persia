@@ -11,7 +11,12 @@ name = sys.argv[2]
 folder = out / ("shah" if name == "wide" else name)
 if name == "blue" and not (folder / "blue.blend").exists():
     folder = Path("out/cast_study/030_blue/performance_v001")
-renderer = Shot(folder / (name + ".blend"))
+height = (
+    int(sys.argv[sys.argv.index("--height") + 1]) if "--height" in sys.argv else 384
+)
+if height <= 0 or height % 16:
+    raise ValueError("Use a positive multiple of 16 for 9:16")
+renderer = Shot(folder / (name + ".blend"), size=(height * 9 // 16, height))
 # Leave a pixel of separation at the wide camera distance so the snapped
 # stone floor cannot pierce the carpet. This affects the render copy only.
 if name == "wide":

@@ -23,3 +23,8 @@ credentials*.json
 # Private master recordings and temporary render copies
 /productions/*/audio/*_orig.wav
 /tmp/*.mp4
+
+# Camera masters and proxy video stay local
+*.mov
+*.MOV
+*1080p.mp4

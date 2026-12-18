@@ -4,14 +4,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-from timeline import LINES, REACTIONS, TRIM
+from timeline import LINES, REACTIONS, TRIM, WIDE_END
 
 out = Path(sys.argv[1])
 style = "ps1" if "--locked" in sys.argv else "ps1_move"
 frames = []
 for role, (_, length) in LINES.items():
     for i in range(TRIM[role] + 1, length + 1):
-        shot = "wide" if role == "shah" and i <= 90 else role
+        shot = "wide" if role == "shah" and i <= WIDE_END else role
         frames.append(out / style / shot / f"{i:04}.png")
 frames.extend(
     out / style / "reaction" / f"{i:04}.png" for i in range(1, REACTIONS["red"][1] + 1)
@@ -34,7 +34,8 @@ cmd = [
     "-i",
     "pipe:0",
     "-i",
-    out / "the_inheritance.mp4",
+    out
+    / ("dialogue.wav" if (out / "dialogue.wav").exists() else "the_inheritance.mp4"),
     "-map",
     "0:v",
     "-map",
@@ -50,7 +51,7 @@ cmd = [
     "-pix_fmt",
     "yuv420p",
     "-c:a",
-    "copy",
+    *(["aac", "-b:a", "128k"] if (out / "dialogue.wav").exists() else ["copy"]),
     "-movflags",
     "+faststart",
     out / f"the_inheritance_{style}.mp4",

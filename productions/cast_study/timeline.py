@@ -8,3 +8,4 @@ LINES = {
 }
 REACTIONS = {"red": (134.0, 84), "blue": (148.25, 84), "green": (165.0, 84)}
 TRIM = {"shah": 18, "red": 10, "blue": 8, "green": 9}
+WIDE_END = TRIM["shah"] + 60  # 2.5 seconds at 24 fps

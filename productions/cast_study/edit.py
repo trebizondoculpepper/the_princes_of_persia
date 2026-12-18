@@ -43,6 +43,8 @@ def encode(name, folder, skip, count, start=None):
         if start is not None
         else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"]
     )
+    if start is not None and (folder / "voice.wav").is_file():
+        source = ["-ss", str(skip / fps), "-i", folder / "voice.wav"]
     if not dest.exists():
         run(
             "-framerate",
@@ -117,6 +119,9 @@ if not movie.exists():
         movie,
     )
 verify(movie, count)
+
+if "--no-comparison" in sys.argv or not camera.is_file():
+    sys.exit(0)
 
 # Reconstruct the source timeline beside the finished edit, including three
 # simultaneous reaction windows in left-to-right princess order.

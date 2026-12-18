@@ -5,14 +5,19 @@ import sys
 from pathlib import Path
 
 import bpy as b
+from lip_rig import bind_lips
 from mathutils import Quaternion, Vector
 from resting_hands import rest_hands
+from timeline import WIDE_END
 
 out = Path(sys.argv[1]).resolve()
 take = json.loads((out / "tracking.json").read_text())
-b.ops.wm.open_mainfile(
-    filepath=str(Path("out/cast_study/000_stage/v004.blend").resolve())
+stage = (
+    Path(sys.argv[sys.argv.index("--stage") + 1])
+    if "--stage" in sys.argv
+    else Path("out/cast_study/000_stage/v004.blend")
 )
+b.ops.wm.open_mainfile(filepath=str(stage.resolve()))
 scene = b.context.scene
 shot = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else "blue"
 actor = "shah" if shot == "wide" else shot
@@ -41,30 +46,7 @@ for p in rig.pose.bones:
         p.rotation_quaternion = Quaternion()
 face = next(o for o in group.objects if o.name.startswith("Painted face"))
 keys = face.data.shape_keys.key_blocks
-# A narrow dark inner lip follows the same captured opening as the face.
-# Bind to the original head so the mouth follows every turn.
-verts = []
-for i in range(-6, 7):
-    x = i * 0.021
-    w = 1 - (i / 6) ** 2
-    for z in (5.36 - 0.003 * w, 5.36 + 0.003 * w):
-        verts.append((x, -0.504 + 1.67 * x * x, z + 0.025 * (1 - w)))
-mouth = b.data.meshes.new("Inner lip")
-mouth.from_pydata(verts, [], [(i, i + 2, i + 3, i + 1) for i in range(0, 24, 2)])
-lip = b.data.objects.new("Inner lip", mouth)
-group.objects.link(lip)
-lip.parent = rig
-lip.vertex_groups.new(name="head").add(list(range(len(verts))), 1, "REPLACE")
-lip.modifiers.new("Skin", "ARMATURE").object = rig
-mat = b.data.materials.new("Inside mouth")
-mat.diffuse_color = (0.061, 0.009, 0.011, 1)
-mouth.materials.append(mat)
-lip.shape_key_add(name="Basis")
-opening = lip.shape_key_add(name="Opening")
-for i, pt in enumerate(opening.data):
-    w = 1 - ((i // 2 - 6) / 6) ** 2
-    pt.co.z += w * (-0.105 if i % 2 == 0 else -0.009)
-    pt.co.y -= 0.013 * w
+bind_lips(out / "lips.json", actor, face, group, rig)
 scene.frame_end = take["n"]
 scene.render.fps = take["fps"]
 scene.render.resolution_x = 540
@@ -79,15 +61,15 @@ cam.rotation_euler = (
 cam.data.lens = 66
 if shot == "wide":
     cam.location = (-1.67, -5.75, 1.71)
-    target = (-0.18, 1, 1.15)
-    cam.data.lens = 39
+    target = (-0.085, 1, 1.10)
+    cam.data.lens = 42.5
     scene.frame_start = 19
-    scene.frame_end = 90
+    scene.frame_end = WIDE_END
 elif shot == "shah":
     cam.location = (0.72, 1, 1.46)
     target = (-1.32, 1, 1.10)
     cam.data.lens = 53
-    scene.frame_start = 91
+    scene.frame_start = WIDE_END + 1
 else:
     if actor == "red":
         rig.location.y = 2.42
@@ -134,13 +116,10 @@ if actor == "green":
 for i in range(take["n"]):
     a = {k: v[i] for k, v in data.items()}
     for k, weight in [
-        ("Speak", clip((a["jaw"] - 0.024) * 1.95)),
         ("Blink", clip((0.135 - a["eye"]) * 13)),
     ]:
         keys[k].value = weight
         keys[k].keyframe_insert(data_path="value", frame=i + 1)
-    opening.value = keys["Speak"].value
-    opening.keyframe_insert(data_path="value", frame=i + 1)
     turn("spine02", Quaternion(Y, (a["lean"] - 0.045) * 0.48))
     turn(
         "head",
@@ -197,4 +176,5 @@ elif "--preview" in sys.argv:
 else:
     scene.frame_set(scene.frame_start)
     b.ops.wm.save_as_mainfile(filepath=str(out / f"{shot}.blend"))
-    b.ops.render.render(animation=True)
+    if "--bake-only" not in sys.argv:
+        b.ops.render.render(animation=True)

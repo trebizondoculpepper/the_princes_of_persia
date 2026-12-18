@@ -9,8 +9,14 @@ from mathutils import Vector
 from cast_assets import assets
 
 cast = assets(sys.argv[1] if len(sys.argv) > 1 else None)
-out = Path("out").resolve()
-b.ops.wm.open_mainfile(filepath=str(out / "throne_room/010_set/v003.blend"))
+building = "--build-only" in sys.argv
+build = Path(sys.argv[sys.argv.index("--build-only") + 1]) if building else Path("out")
+out = build.resolve()
+b.ops.wm.open_mainfile(
+    filepath=str(
+        out / "throne_room/010_set" / ("v001.blend" if building else "v003.blend")
+    )
+)
 scene = b.context.scene
 dest = out / "cast_study/000_stage"
 dest.mkdir(exist_ok=True)
@@ -50,4 +56,5 @@ scene.render.resolution_x = 1440
 scene.render.resolution_y = 960
 scene.render.filepath = prefix + ".png"
 b.ops.wm.save_as_mainfile(filepath=prefix + ".blend")
-b.ops.render.render(write_still=True)
+if not building:
+    b.ops.render.render(write_still=True)

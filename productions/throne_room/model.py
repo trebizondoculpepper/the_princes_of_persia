@@ -2,12 +2,15 @@
 
 from math import sin, cos, pi
 from pathlib import Path
+import sys
 from random import Random
 import bpy as b
 from mathutils import Vector
 from PIL import Image, ImageDraw
 
-out = Path("out/throne_room/010_set").resolve()
+building = "--build-only" in sys.argv
+build = Path(sys.argv[sys.argv.index("--build-only") + 1]) if building else Path("out")
+out = (build / "throne_room/010_set").resolve()
 out.mkdir(parents=True, exist_ok=True)
 version = next(i for i in range(1, 1000) if not list(out.glob(f"v{i:03}*")))
 prefix = str(out / f"v{version:03}")
@@ -470,16 +473,18 @@ for name, pos, target, lens, w, h in [
 
 scene.camera, scene.render.resolution_x, scene.render.resolution_y = views[0]
 scene.render.resolution_percentage = 100
-b.ops.export_scene.gltf(
-    filepath=prefix + ".glb",
-    export_format="GLB",
-    export_animations=False,
-    export_cameras=True,
-)
+if not building:
+    b.ops.export_scene.gltf(
+        filepath=prefix + ".glb",
+        export_format="GLB",
+        export_animations=False,
+        export_cameras=True,
+    )
 b.ops.wm.save_as_mainfile(filepath=prefix + ".blend")
-for cam, w, h in views:
-    scene.camera = cam
-    scene.render.resolution_x = w
-    scene.render.resolution_y = h
-    scene.render.filepath = prefix + "_" + cam.name + ".png"
-    b.ops.render.render(write_still=True)
+if not building:
+    for cam, w, h in views:
+        scene.camera = cam
+        scene.render.resolution_x = w
+        scene.render.resolution_y = h
+        scene.render.filepath = prefix + "_" + cam.name + ".png"
+        b.ops.render.render(write_still=True)

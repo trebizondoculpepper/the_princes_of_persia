@@ -4,6 +4,14 @@ Start with the [animation workflow](doc/animation.md) and [agent guide](AGENTS.m
 
 Use Python 3.11+ and uv. From the repository root, run `uv sync --locked` to install the project. Check imports with `uv run python -c "import automation, image_generation, google.genai"`.
 
+## Re-render The Inheritance in 3D
+
+From a fresh checkout with uv, FFmpeg, ffprobe and a working desktop OpenGL
+3.3 context, run `uv run --script productions/cast_study/render.py`.
+The [render guide](productions/cast_study/README.md#remote-render) explains
+the resolution choices and how to edit the scene. The command uses the
+committed WAVs and motion data. No camera recording or API key is required.
+
 ## Start a production
 
 Copy the template to a new name with `cp -R productions/_template productions/episode_01`. Repeat with a unique name for each production. Follow the [starter guide](productions/_template/README.md) and compare [The Inheritance](productions/the_inheritance/film.py).

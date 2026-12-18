@@ -65,3 +65,12 @@ her hands together. In the final three-shot red and blue frown and glance toward
 green as she smiles. The camera stays locked for this beat. Insert live footage
 before frame 903 (zero-based), at 37.625 seconds. The 41.125-second sketch and
 its private comparison are in `out/the_inheritance/machinima_v003/`.
+
+## Machinima cut v005
+
+Keep v004’s captured mouths and original sound. The opening wide uses a
+42.5 mm lens with the cast centred. Show frames 19–78 of the Shah’s take,
+then cut to his close-up on frame 79, exactly 2.5 seconds from picture start.
+The locked final three-shot uses a 39.5 mm lens and closer spacing so the
+older sisters’ glances remain visible. The montage insertion point remains
+37.625 seconds. The revised movies are in `out/the_inheritance/machinima_v005/`.

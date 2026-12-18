@@ -5,14 +5,18 @@ import sys
 from pathlib import Path
 
 import bpy as b
+from lip_rig import bind_lips
 from mathutils import Quaternion, Vector
 from resting_hands import rest_hands
 from timeline import REACTIONS
 
 out = Path(sys.argv[1]).resolve()
-b.ops.wm.open_mainfile(
-    filepath=str(Path("out/cast_study/000_stage/v004.blend").resolve())
+stage = (
+    Path(sys.argv[sys.argv.index("--stage") + 1])
+    if "--stage" in sys.argv
+    else Path("out/cast_study/000_stage/v004.blend")
 )
+b.ops.wm.open_mainfile(filepath=str(stage.resolve()))
 scene = b.context.scene
 scene.render.fps = 24
 scene.frame_end = 84
@@ -34,60 +38,17 @@ b.data.collections["shah"].hide_render = True
 cam = scene.camera
 cam.location = (-1.32, 1, 1.25)
 cam.rotation_euler = (
-    (Vector((0.72, 1, 1.135)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    (Vector((0.72, 1, 1.343)) - cam.location).to_track_quat("-Z", "Y").to_euler()
 )
-cam.data.lens = 32
+cam.data.lens = 39.5
 
 
-def ramp(i, start, duration):
-    t = min(1, max(0, (i - start) / duration))
-    return t * t * (3 - 2 * t)
-
-
-def frowning_lips(face, group, rig):
-    # Sample adjacent skin in place of the permanently smiling painted lips.
-    mesh = face.data
-    layer = mesh.uv_layers.active.data
-    for loop in mesh.loops:
-        row, col = divmod(loop.vertex_index, 17)
-        if 1 <= row <= 4 and abs(col - 8) < 6:
-            edge = 2 if loop.index // 4 % 16 < 8 else 14
-            ref = next(l.index for l in mesh.loops if l.vertex_index == 17 * row + edge)
-            layer[loop.index].uv.x = layer[ref].uv.x
-    verts = []
-    for i in range(-8, 9):
-        t = i / 8
-        x = t * 0.215
-        for sign in [-1, 1]:
-            verts.append(
-                (
-                    x,
-                    -0.507 + 1.55 * x * x,
-                    5.382 + 0.027 * t * t + sign * (0.031 - 0.018 * t * t),
-                )
-            )
-    lip = b.data.meshes.new("Closed lips")
-    lip.from_pydata(verts, [], [(i, i + 2, i + 3, i + 1) for i in range(0, 32, 2)])
-    ob = b.data.objects.new("Expression", lip)
-    group.objects.link(ob)
-    ob.parent = rig
-    ob.vertex_groups.new(name="head").add(list(range(len(verts))), 1, "REPLACE")
-    ob.modifiers.new("Skin", "ARMATURE").object = rig
-    mat = b.data.materials.new("Rose")
-    mat.diffuse_color = (0.142, 0.024, 0.023, 1)
-    lip.materials.append(mat)
-    ob.shape_key_add(name="Basis")
-    down = ob.shape_key_add(name="Frown")
-    for j, p in enumerate(down.data):
-        t = (j // 2 - 8) / 8
-        p.co.z += 0.027 - 0.136 * t * t
-        p.co.y += 0.028 * t * t
+def furrow(face):
     brow = face.shape_key_add(name="Furrow")
     for j, p in enumerate(brow.data):
         row, col = divmod(j, 17)
         if row == 9:
             p.co.z += max(-0.097, min(0.04, (abs(col - 8) - 5) * 0.029))
-    return down
 
 
 for idx, name in enumerate(REACTIONS):
@@ -108,20 +69,16 @@ for idx, name in enumerate(REACTIONS):
             arm.rotation_quaternion = q.inverted() @ Quaternion(axis, angle) @ q
     if name == "green":
         rest_hands(rig)
-    rig.location = (0.72 if idx != 1 else 0.87, 1 + (1 - idx) * 0.426, 0.01)
+    rig.location = (0.72 if idx != 1 else 0.92, 1 + (1 - idx) * 0.36, 0.01)
     rig.rotation_euler.z = -1.571 + (1 - idx) * 0.11
     face = next(o for o in group.objects if o.name.startswith("Painted face"))
     keys = face.data.shape_keys.key_blocks
+    curves = bind_lips(out / (name + "_react") / "lips.json", name, face, group, rig)
     if idx < 2:
-        down = frowning_lips(face, group, rig)
+        furrow(face)
         for j, v in enumerate(keys["LookLeft"].data):
             if j // 17 in (6, 7, 8):
                 v.co.x += 0.034 * max(0, 1 - abs(abs(j % 17 - 8) - 4) / 3)
-    else:
-        for j, v in enumerate(keys["Smile"].data):
-            row, col = divmod(j, 17)
-            if row in (2, 3, 4):
-                v.co.x += (col - 8) * 0.012 * max(0, 1 - abs(col - 8) / 6)
     held = 0.0
     for i in range(scene.frame_end):
         # Mirror the recorded leftward glances into the reverse shot and
@@ -131,9 +88,9 @@ for idx, name in enumerate(REACTIONS):
         if idx < 2:
             held = max(held, glance)
             glance = 0.88 * held + 0.12 * glance
-            scowl = 0.65 + 0.35 * ramp(i, 29 if idx == 0 else 16, 10)
-            down.value = scowl
-            down.keyframe_insert(data_path="value", frame=i + 1)
+            scowl = min(
+                0.84, 0.12 - 6 * (curves["Corner.L"][i] + curves["Corner.R"][i])
+            )
         weights = {"Blink": min(1, max(0, (0.124 - data["eye"][i]) * 16))}
         if idx < 2:
             weights.update(
@@ -145,8 +102,6 @@ for idx, name in enumerate(REACTIONS):
         else:
             weights.update(
                 {
-                    "Smile": 0.18 + 0.82 * ramp(i, 17, 33),
-                    "Speak": 0.12 * ramp(i, 20, 21),
                     "LookLeft": max(0, (iris[i] - baseline) * 3),
                     "LookRight": max(0, (baseline - iris[i]) * 3),
                 }
@@ -164,4 +119,5 @@ if "--preview" in sys.argv:
 else:
     scene.render.filepath = str(dest / "frames") + "/"
     b.ops.wm.save_as_mainfile(filepath=str(dest / "reaction.blend"))
-    b.ops.render.render(animation=True)
+    if "--bake-only" not in sys.argv:
+        b.ops.render.render(animation=True)
