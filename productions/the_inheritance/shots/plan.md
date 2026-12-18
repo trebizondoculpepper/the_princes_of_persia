@@ -55,3 +55,13 @@ See [production notes](../../../doc/production.md) for timing and render command
 ## Revised performance
 
 The [shooting script](../../../doc/script/the_inheritance.md) updates the youngest daughter’s line and adds a silent three-shot with facial expressions only after the manual live insert. The timing above and selected takes describe the original pilot. Cue the new cut from the new recording. Keep 050_live for the editor and deliver 060_reaction separately for the return to the sisters.
+
+## Machinima cut v003
+
+See the [local render guide](../../cast_study/README.md#the-inheritance-full-local-cut)
+and [camera performance timings](../../cast_study/timeline.py). The 24 fps edit
+starts on a three-second wide with the Shah speaking. The green princess rests
+her hands together. In the final three-shot red and blue frown and glance toward
+green as she smiles. The camera stays locked for this beat. Insert live footage
+before frame 903 (zero-based), at 37.625 seconds. The 41.125-second sketch and
+its private comparison are in `out/the_inheritance/machinima_v003/`.
