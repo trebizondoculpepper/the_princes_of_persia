@@ -1,0 +1,11 @@
+{
+  "010_speaker": {
+    "references": [],
+    "still": "v001",
+    "motion": "v001",
+    "sync": "v001",
+    "duration": 3,
+    "marks": [[0, 0], [3, 3]],
+    "face": [180, 240, 540, 740]
+  }
+}

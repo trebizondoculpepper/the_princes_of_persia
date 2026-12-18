@@ -1,0 +1,53 @@
+# The Inheritance · vertical edit
+
+Use the [portrait](../../../references/locations/audience_chamber/portrait.jpeg) and [room studies](../../../references/locations/audience_chamber/views.jpeg) with the four character sheets below for the wide. For each close-up attach the selected wide, the room studies and the individual sheet. The daughters speak in red, blue, green order.
+
+## 000_wide
+
+[Approved wide v003](approved/000_wide_still_v003.jpeg) · [Revision prompt](../prompts/000_wide_v003.txt). Use this frame for composition, costume continuity and eyelines.
+
+Animate the king, listening daughters and garden inside the fixed page for 83 frames. The king starts speaking about 0.28 seconds into the shot. Cut to his face 2.5 seconds into speech, with the WAV uninterrupted.
+
+[Still prompt](../prompts/000_wide.txt) · Save renders in `out/the_inheritance/000_wide/`
+
+## 010_old_king
+
+My daughters
+
+[Character](../../../references/characters/old_king/old_king_sheet.webp) · [Voice](../audio/lines/010_old_king.wav)
+
+[Still prompt](../prompts/010_old_king.txt) · Save renders in `out/the_inheritance/010_old_king/`
+
+## 020_first_daughter
+
+Oh, Papa
+
+[Character](../../../references/characters/red_daughter/red_daughter_sheet.webp) · [Voice](../audio/lines/020_first_daughter.wav)
+
+[Still prompt](../prompts/020_first_daughter.txt) · Save renders in `out/the_inheritance/020_first_daughter/`
+
+## 030_second_daughter
+
+Oh, Daddy
+
+[Character](../../../references/characters/blue_daughter/blue_daughter_sheet.webp) · [Voice](../audio/lines/030_second_daughter.wav)
+
+[Still prompt](../prompts/030_second_daughter.txt) · Save renders in `out/the_inheritance/030_second_daughter/`
+
+## 040_third_daughter
+
+Oh, Father
+
+[Character](../../../references/characters/green_daughter/green_daughter_sheet.webp) · [Voice](../audio/lines/040_third_daughter.wav)
+
+[Still prompt](../prompts/040_third_daughter.txt) · Save renders in `out/the_inheritance/040_third_daughter/`
+
+## Ending
+
+Stay with the third daughter through the date. Keep the tail free of transitions so the editor can add live footage separately. The phrase “watching the Bazaar” falls around 23.6 seconds into the sketch.
+
+## Continuity
+
+Each daughter looks at her father through the lens. No part of him belongs in these portraits. From the seated king’s viewpoint we see the garden edge, then the central tiled niche, then the recessed doorway. Check the entire lower edge for stray heads before paying for animation.
+
+See [production notes](../../../doc/production.md) for timing and render commands.

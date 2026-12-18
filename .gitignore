@@ -18,3 +18,8 @@ credentials*.json
 *.key
 /productions/*/renders/*
 !/productions/*/renders/.gitkeep
+/out/
+
+# Private master recordings and temporary render copies
+/productions/*/audio/*_orig.wav
+/tmp/*.mp4

@@ -1,14 +1,21 @@
 # The Princes of Persia
 
+Start with the [animation workflow](doc/animation.md) and [agent guide](AGENTS.md).
+
 Use Python 3.11+ and uv. From the repository root, run `uv sync --locked` to install the project. Check imports with `uv run python -c "import automation, image_generation, google.genai"`.
 
 ## Start a production
 
-Copy the template to a new name with `cp -R productions/_template productions/episode_01`. Repeat with a unique name for each production.
+Copy the template to a new name with `cp -R productions/_template productions/episode_01`. Repeat with a unique name for each production. Follow the [starter guide](productions/_template/README.md) and compare [The Inheritance](productions/the_inheritance/film.py).
+
+```sh
+uv run python productions/episode_01/film.py plan
+uv run python productions/episode_01/film.py still 010_speaker
+```
 
 - Keep screenplays in `scripts/` and shot descriptions in `shots/`.
 - Match prompt filenames to shot IDs, for example `shots/010.md` and `prompts/010.txt`.
-- Put generated images and video in `renders/`. Git ignores outputs there.
+- Save generated work under `out/<project>/<clip>/` at the repository root. Git ignores this tree. Existing production renders can stay in place.
 
 ## Shared artwork
 
@@ -16,7 +23,7 @@ Keep each character’s artwork separate under `references/characters/` in `red_
 
 ## Python packages
 
-Use `src/automation/` for production workflows and `src/image_generation/` for future Gemini Nano Banana integration. The Google Gen AI SDK is installed. No generation code runs or credentials are needed.
+Use `src/automation/` for production workflows and `src/image_generation/` for Google stills and motion. Local planning and editing need no API credentials.
 
 ## Gemini on macOS
 
@@ -48,3 +55,40 @@ Check `exists(sync=True)` inside the same signed host on Trebizondo after sync.
 Local success alone cannot confirm delivery.
 
 Run `uv run python -m unittest discover -s tests` for mocked tests without Keychain access.
+
+## Render naming
+
+Use the same numbered clip name for prompts, dialogue and output folders.
+For example, save the first blue princess still as
+`out/the_inheritance/030_second_daughter/030_second_daughter_still_v001.png`.
+Keep the actual file extension. Use `still`, `motion`, `lipsync` or `edit` for the stage.
+Increment the version for each attempt. Record selected filenames in the shot plan.
+Keep original recordings, references and prompts outside the ignored output tree.
+
+Recreate the folders from the project root with
+`mkdir -p out/the_inheritance/{000_wide,010_old_king,020_first_daughter,030_second_daughter,040_third_daughter,050_live_show}`
+in zsh or bash. See the [shot plan](productions/the_inheritance/shots/plan.md).
+
+## Nano Banana 2 stills
+
+From the project root on macOS, check the inputs with
+`uv run python productions/the_inheritance/film.py still 000_wide`.
+Append `--render` to read the local Gemini credential and send the prompt and
+reference images to Google for one potentially billable 9:16 image.
+If macOS requests Keychain access for Python, allow once for this run.
+
+Portraits default to approved wide v003. Use --wide to override it.
+
+```sh
+uv run python productions/the_inheritance/film.py still 030_second_daughter --render
+```
+
+The command prints the output path. Each new still gets a fresh version.
+
+## Optional media storage
+
+The project has a DigitalOcean Space at [mind-of-steele-1](https://mind-of-steele-1.lon1.digitaloceanspaces.com) in London (lon1). This is a reference only. No automatic uploads are configured.
+
+## The Inheritance
+
+See the [production guide](doc/production.md) for the sketch timeline, local edit command and speaking animation workflow.

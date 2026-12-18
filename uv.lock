@@ -738,12 +738,14 @@ source = { editable = "." }
 dependencies = [
     { name = "google-genai" },
     { name = "pyobjc-framework-security", marker = "sys_platform == 'darwin'" },
+    { name = "requests" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "google-genai", specifier = ">=1" },
     { name = "pyobjc-framework-security", marker = "sys_platform == 'darwin'", specifier = ">=13.1" },
+    { name = "requests", specifier = ">=2.34.2" },
 ]
 
 [[package]]

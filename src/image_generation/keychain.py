@@ -13,13 +13,13 @@ class KeychainError(RuntimeError):
     pass
 
 
-def _query(sync):
+def _query(sync, account="Gemini"):
     if sec is None:
         raise KeychainError("macOS Keychain is required")
     query = {
         sec.kSecClass: sec.kSecClassGenericPassword,
         sec.kSecAttrService: "Princes of Persia",
-        sec.kSecAttrAccount: "Gemini",
+        sec.kSecAttrAccount: account,
     }
     if sync:
         query[sec.kSecUseDataProtectionKeychain] = True
@@ -36,8 +36,8 @@ def _check(status):
         raise KeychainError(f"Keychain OSStatus {status}")
 
 
-def _read(sync, *, metadata):
-    query = _query(sync)
+def _read(sync, *, metadata, account="Gemini"):
+    query = _query(sync, account)
     query[sec.kSecReturnAttributes if metadata else sec.kSecReturnData] = True
     status, result = sec.SecItemCopyMatching(query, None)
     if status == -25300:
@@ -53,11 +53,11 @@ def exists(*, sync: bool) -> bool:
     return _read(sync, metadata=True) is not None
 
 
-def lookup(*, sync: bool) -> bytes:
+def lookup(*, sync: bool, account: str = "Gemini") -> bytes:
     """Return the selected key in memory without switching stores."""
-    data = _read(sync, metadata=False)
+    data = _read(sync, metadata=False, account=account)
     if data is None:
-        raise KeychainError("No visible Gemini entry in selected store")
+        raise KeychainError("No visible credential in selected store")
     return bytes(data)
 
 

@@ -5,6 +5,7 @@ requires-python = ">=3.11"
 dependencies = [
     "google-genai>=1",
     "pyobjc-framework-security>=13.1 ; sys_platform == 'darwin'",
+    "requests>=2.34.2",
 ]
 
 [build-system]
