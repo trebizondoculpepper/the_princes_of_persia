@@ -92,3 +92,7 @@ The project has a DigitalOcean Space at [mind-of-steele-1](https://mind-of-steel
 ## The Inheritance
 
 See the [production guide](doc/production.md) for the sketch timeline, local edit command and speaking animation workflow.
+
+## Machinima development
+
+See the [local development rules](AGENTS.md#machinima-development-and-review) and [original Sonic project guides](doc/sonictest/README.md).

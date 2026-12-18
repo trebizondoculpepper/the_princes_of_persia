@@ -21,3 +21,14 @@ Start with the [reusable animation workflow](doc/animation.md). For a complete e
 Use the user's selected providers. Confirm the current request covers external uploads and paid renders before submitting them. Documentation, dry runs and local edits do not require provider calls. Keep secrets in macOS Keychain. Never print credentials, signed URLs or raw provider responses. Keep the master recording local. No public bucket is needed.
 
 Run the [local checks](doc/animation.md#verify-and-handoff) appropriate to the change. Update the shot plan, take data and production notes when the workflow changes. Git ignores out, so identify the media that must travel with a handoff. Do not commit, push or publish unless requested.
+
+## Machinima development and review
+
+Use the [Sonic development references](doc/sonictest/README.md) for the original design rationale. Apply these principles to new machinima work here. Keep this repository’s Python and uv workflow, selected providers, and production-specific delivery settings. The Sonic demo’s sprites, set, build commands and UHD dimensions are examples.
+
+- **Review architecture alongside results.** For changed behaviour, check ownership, dependencies and repeatability. Report concrete regressions with file and line, their effect and where the fix belongs. Document intentional changes to these principles.
+- **Give behaviour to the object that owns it.** Actors, props, sets and camera rigs declare their capabilities and per-instance settings. Controllers cue those capabilities. Keep shared code free of branches keyed to a character, shot name or preview mode. Wire components together at the entry point. Test that two instances can run independently and release their resources.
+- **Separate dialogue from blocking.** Preserve spoken text and give beats stable IDs. Keep positions, timing and camera cues in production data. Resolve named marks against the set. When compiling directions, reject unknown or ambiguous cues and missing capabilities with the source file and line.
+- **Evaluate by frame.** Preview, scrubbing and export should produce the same pose, gesture, camera and ambient motion for the same frame. Use elapsed time only to advance playback. Test by comparing a directly selected frame with one reached in sequence.
+- **Stage readable action.** Give speech a clear eyeline and purposeful gesture. Check silhouettes, foreground obstructions and parallax. Define camera cuts, moves, easing and holds explicitly. Keep framing independent of the preview window.
+- **Make takes traceable.** Keep take versions, dialogue cues, frame range, handles, cadence, resolution and colour settings with the production. Test a short export at delivery resolution before rendering the full sequence. For a Resolve handoff, verify the import, timing and colour in the editor when available.

@@ -51,3 +51,7 @@ Stay with the third daughter through the date. Keep the tail free of transitions
 Each daughter looks at her father through the lens. No part of him belongs in these portraits. From the seated king’s viewpoint we see the garden edge, then the central tiled niche, then the recessed doorway. Check the entire lower edge for stray heads before paying for animation.
 
 See [production notes](../../../doc/production.md) for timing and render commands.
+
+## Revised performance
+
+The [shooting script](../../../doc/script/the_inheritance.md) updates the youngest daughter’s line and adds a silent three-shot with facial expressions only after the manual live insert. The timing above and selected takes describe the original pilot. Cue the new cut from the new recording. Keep 050_live for the editor and deliver 060_reaction separately for the return to the sisters.
