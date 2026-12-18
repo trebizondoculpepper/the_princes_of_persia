@@ -1,18 +1,24 @@
 """Local pale-green princess study. Run from repo root with Blender Python."""
 
+from argparse import ArgumentParser
 from pathlib import Path
 from math import sin, cos, pi, radians
 import subprocess
 import bpy as b
 from mathutils import Vector
+import numpy as np
 
 b.ops.wm.read_factory_settings(use_empty=True)
 scene = b.context.scene
 b.context.preferences.filepaths.save_version = 0
-out = Path("out/princess_study/010_green").resolve()
-if (out / "youngest_v001.glb").exists() and "--replace-study" not in __import__(
-    "sys"
-).argv:
+parser = ArgumentParser(description=__doc__)
+parser.add_argument(
+    "--output-dir", type=Path, default=Path("out/princess_study/010_green")
+)
+parser.add_argument("--replace-study", action="store_true")
+args = parser.parse_args()
+out = args.output_dir.resolve()
+if (out / "youngest_v001.glb").exists() and not args.replace_study:
     raise SystemExit("Use --replace-study to rebuild this study")
 out.mkdir(parents=True, exist_ok=True)
 
@@ -69,6 +75,21 @@ t.interpolation = "Closest"
 paint.node_tree.links.new(
     t.outputs[0], paint.node_tree.nodes.get("Principled BSDF").inputs[0]
 )
+
+glove = material("Ivory woven silk", "dccab1")
+glove_nodes = glove.node_tree
+glove_shader = glove_nodes.nodes.get("Principled BSDF")
+glove_shader.inputs["Roughness"].default_value = 0.72
+weave_image = b.data.images.new("Ivory silk weave", width=128, height=128, alpha=False)
+phase = np.arange(128) * (2 * pi * 16 / 128)
+threads = np.sin(phase)[None, :] * np.sin(phase)[:, None]
+pixels = np.ones((128, 128, 4), dtype=np.float32)
+pixels[:, :, :3] = (0.85 + 0.035 * threads[:, :, None]) * np.array([1, 0.91, 0.79])
+weave_image.pixels.foreach_set(pixels.ravel())
+weave_image.pack()
+weave = glove_nodes.nodes.new("ShaderNodeTexImage")
+weave.image = weave_image
+glove_nodes.links.new(weave.outputs["Color"], glove_shader.inputs["Base Color"])
 meshes = []
 
 
@@ -281,17 +302,46 @@ for s, side in [(-1, "R"), (1, "L")]:
         lower,
     )
     arm("Cuff", [(2.94, 0.216, 1.25, -0.31), (3.05, 0.215, 1.214, -0.27)], gold, lower)
-    gem("Palm", (1.29 * s, -0.36, 2.81), (0.124, 0.116, 0.167), skin, hand)
-    for i in range(4):
-        gem(
-            "Fingers",
-            (s * (1.31 + i * 0.008), -0.452 + 0.053 * i, 2.679),
-            (0.063, 0.039, 0.143 - 0.009 * abs(i - 1)),
-            skin,
-            hand,
-            n=4,
-        )
-    gem("Thumb", (1.19 * s, -0.455, 2.83), (0.068, 0.073, 0.134), skin, hand)
+    # Shape the thumb into the inner edge of the mitten's continuous surface.
+    mitten_profiles = [
+        (2.56, 0.018, 0.028, 1.34, -0.39, 0),
+        (2.59, 0.065, 0.087, 1.34, -0.39, 0),
+        (2.65, 0.089, 0.115, 1.33, -0.38, 0),
+        (2.73, 0.098, 0.125, 1.31, -0.37, 0.03),
+        (2.81, 0.104, 0.121, 1.29, -0.36, 0.088),
+        (2.87, 0.1, 0.109, 1.28, -0.35, 0.06),
+        (2.93, 0.083, 0.094, 1.26, -0.33, 0.014),
+        (3.03, 0.084, 0.084, 1.24, -0.3, 0),
+    ]
+    sides = 16
+    rows = []
+    for z, width, depth, x, y, thumb in mitten_profiles:
+        row = []
+        for i in range(sides):
+            angle = 2 * pi * i / sides
+            inward = max(0, -s * sin(angle)) ** 6
+            row.append(
+                (
+                    s * x + width * sin(angle) - s * thumb * inward,
+                    y - depth * cos(angle) - 0.22 * thumb * inward,
+                    z,
+                )
+            )
+        rows.append(row)
+    glove_uv = [
+        (i / sides, (z - 2.56) / 0.47)
+        for z, *_ in mitten_profiles
+        for i in range(sides)
+    ]
+    mitten = grid("Silk mitten", rows, glove, hand, wrap=True, uv=glove_uv)
+    uv_data = mitten.data.uv_layers.active.data
+    for polygon in mitten.data.polygons:
+        if len(polygon.vertices) == 4:
+            polygon.use_smooth = True
+            if polygon.index % sides == sides - 1:
+                for loop_index in polygon.loop_indices:
+                    if uv_data[loop_index].uv.x == 0:
+                        uv_data[loop_index].uv.x = 1
 # Face is a convex grid with a projected UV portrait and an articulated lip seam.
 rows = []
 uv = []
