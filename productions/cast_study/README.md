@@ -124,8 +124,8 @@ added during encoding. No lip-sync provider or style shader is involved.
 The production uses the same camera master, proxy and v004 stage as the blue
 test. All four speaking windows and the three reaction windows live in
 [timeline.py](timeline.py). The red princess uses the retake. The Shah's
-wide and close-up use the same motion file. Source frame 79 is the first close-up
-frame. [edit.py](edit.py) trims the quiet heads, keeps the King’s audio
+wide and close-up use the same motion file. Source frame 67 is the first close-up
+frame, 2 seconds into the cut. [edit.py](edit.py) trims the quiet heads, keeps the King’s audio
 continuous, and places the silent three-shot immediately after the date.
 The live footage belongs in the edit between green.mp4 and reaction.mp4.
 

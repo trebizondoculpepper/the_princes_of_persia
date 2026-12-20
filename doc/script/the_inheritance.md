@@ -48,7 +48,15 @@ Oh, Father, it is said that a dutiful daughter must love her father as much as T
 
 *Cut hard on the end of “January” to a burst of very short live improv clips. Let the show sound rush in. Cut it dead at the height of the laughter. The editor will insert this montage manually.*
 
-## 060_reaction · Silent punchline
+## 055_shah · Second thoughts
+
+*Cut from the clips back to the Shah in close-up. He hesitates before changing his mind.*
+
+**Shah**
+
+uhhh, on second thought, i think I better keep my money for buying tickets to the bazaar!
+
+## 060_reaction · Silent reaction
 
 *Cut back to a locked three-shot from the King’s viewpoint. Frame the sisters shoulder to shoulder, all three faces visible. No dialogue or gestures. Heads and bodies stay still.*
 
@@ -61,5 +69,7 @@ Oh, Father, it is said that a dutiful daughter must love her father as much as T
 ## Recording notes
 
 Film all four parts in one continuous waist-up take. Leave three seconds of quiet in a neutral pose between roles. For the King, look just above the lens. For the daughters, stand and look slightly down towards the lens. Keep hands in frame.
+
+Record the Shah’s second line as a separate beat during his part, with three seconds of quiet before and after it.
 
 After each daughter’s line, pause, then record her silent reaction separately within the same take. Both older sisters look towards the youngest on screen right (the performer’s left in an unmirrored recording). For the youngest, look straight into the lens and let the smile widen. Keep your head and shoulders still in all three reactions. Hold each final expression for two seconds.

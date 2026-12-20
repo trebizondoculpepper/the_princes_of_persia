@@ -74,3 +74,27 @@ then cut to his close-up on frame 79, exactly 2.5 seconds from picture start.
 The locked final three-shot uses a 39.5 mm lens and closer spacing so the
 older sisters’ glances remain visible. The montage insertion point remains
 37.625 seconds. The revised movies are in `out/the_inheritance/machinima_v005/`.
+
+## Machinima cut v007
+
+The establishing shot uses frames 19–66 of the Shah’s take. Cut to his
+close-up on frame 67, 2 seconds from picture start, with continuous dialogue.
+The PS1-style export is `out/the_inheritance/machinima_v007/the_inheritance_ps1_move.mp4`.
+
+## Machinima cut v008
+
+In the final three-shot, the blue princess shifts her eyes farther toward
+the green princess and settles into the sideways glance sooner. The PS1-style
+export is `out/the_inheritance/machinima_v008/the_inheritance_ps1_move.mp4`.
+
+## Machinima cut v009
+
+The Shah’s moustache sits directly under his nose and meets the cheek
+whiskers at both ends. The PS1-style export is
+`out/the_inheritance/machinima_v009/the_inheritance_ps1_move.mp4`.
+
+## Machinima cut v010
+
+The establishing shot shows a low octagonal fountain at the garden channel
+crossing. The PS1-style export is
+`out/the_inheritance/machinima_v010/the_inheritance_ps1_move.mp4`.

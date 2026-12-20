@@ -42,6 +42,10 @@ cam.rotation_euler = (
 )
 cam.data.lens = 39.5
 
+# The blue princess leads the reaction with a stronger glance at her sister.
+glance_gain = {"blue": 9}
+eye_shift = {"blue": 0.055}
+
 
 def furrow(face):
     brow = face.shape_key_add(name="Furrow")
@@ -76,15 +80,16 @@ for idx, name in enumerate(REACTIONS):
     curves = bind_lips(out / (name + "_react") / "lips.json", name, face, group, rig)
     if idx < 2:
         furrow(face)
+        shift = eye_shift.get(name, 0.034)
         for j, v in enumerate(keys["LookLeft"].data):
             if j // 17 in (6, 7, 8):
-                v.co.x += 0.034 * max(0, 1 - abs(abs(j % 17 - 8) - 4) / 3)
+                v.co.x += shift * max(0, 1 - abs(abs(j % 17 - 8) - 4) / 3)
     held = 0.0
     for i in range(scene.frame_end):
         # Mirror the recorded leftward glances into the reverse shot and
         # delay the eldest by half a beat after the middle sister.
         source = max(0, min(83, i - 16 if idx == 0 else i + 9))
-        glance = min(1, max(0, (baseline - iris[source]) * 7))
+        glance = min(1, max(0, (baseline - iris[source]) * glance_gain.get(name, 7)))
         if idx < 2:
             held = max(held, glance)
             glance = 0.88 * held + 0.12 * glance

@@ -394,9 +394,45 @@ section("06 | Walled garden")
 box("Garden", 0, 9, -0.14, 16, 10, 0.24, "849352")
 box("Boundary", 0, 13, 1.25, 16, 0.25, 2.5, "e4b881")
 box("Coping", 0, 13, 2.5, 16, 0.35, 0.1, gold)
-for x, y, w, d in [(0.52, 9, 1, 9), (0, 7.2, 12, 1)]:
+channel_x, channel_y = 0.52, 7.2
+for x, y, w, d in [(channel_x, 9, 1, 9), (0, channel_y, 12, 1)]:
     box("Path", x, y, 0.004 * x, w + 0.48, d + 0.48, 0.05, "dfbb81")
     box("Channel", x, y, 0.036 + 0.004 * x, w, d, 0.025, "5bada4")
+
+# A low octagonal basin at the crossing, with four streams feeding it.
+rod("Fountain plinth", (channel_x, channel_y, 0.035), (channel_x, channel_y, 0.15), 0.68, "c4935d", n=8)
+rim_sides = 8
+rim = [
+    (channel_x + radius * cos(i * pi / 4), channel_y + radius * sin(i * pi / 4), z)
+    for radius, z in [(0.68, 0.15), (0.63, 0.30), (0.51, 0.30), (0.49, 0.15)]
+    for i in range(rim_sides)
+]
+mesh(
+    "Fountain stone rim",
+    rim,
+    [
+        (row + i, row + j, row + j + rim_sides, row + i + rim_sides)
+        for row in range(0, 3 * rim_sides, rim_sides)
+        for i in range(rim_sides)
+        for j in [(i + 1) % rim_sides]
+    ],
+    ivory,
+)
+rod("Fountain pool", (channel_x, channel_y, 0.15), (channel_x, channel_y, 0.25), 0.53, "419d9b", n=8)
+rod("Fountain nozzle", (channel_x, channel_y, 0.24), (channel_x, channel_y, 0.43), 0.12, teal, r2=0.075, n=8)
+for i in range(4):
+    angle = (i + 0.5) * pi / 2
+    points = [
+        (
+            channel_x + 0.45 * t * cos(angle),
+            channel_y + 0.45 * t * sin(angle),
+            0.43 - 0.18 * t + 1.72 * t * (1 - t),
+        )
+        for t in (0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1)
+    ]
+    for start, end in zip(points, points[1:]):
+        rod("Fountain stream", start, end, 0.022, "b5eeef", n=6)
+
 for x, y, h in [(-1.47, 6, 4.4), (-3, 9, 4), (2.9, 9, 4.7), (-1.12, 11, 3.8)]:
     rod("Trunk", (x, y, 0), (x, y, 2), 0.1, "704835")
     oval("Cypress", x, y, h * 0.48, 0.43, 0.44, h * 0.36, "245649")

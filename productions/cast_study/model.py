@@ -706,14 +706,21 @@ else:
         ivory,
         "head",
     )
+    # Sit against the philtrum and carry the ends into the cheek whiskers.
+    chain(
+        "Moustache",
+        [
+            (-0.27, -0.451, 5.32),
+            (-0.15, -0.541, 5.48),
+            (0, -0.568, 5.49),
+            (0.15, -0.541, 5.48),
+            (0.27, -0.451, 5.32),
+        ],
+        0.054,
+        ivory,
+        "head",
+    )
     for s in (-1, 1):
-        chain(
-            "Moustache",
-            [(0, -0.535, 5.46), (s * 0.145, -0.536, 5.44), (s * 0.245, -0.47, 5.3)],
-            0.043,
-            ivory,
-            "head",
-        )
         chain(
             "Whiskers",
             [
